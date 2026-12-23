@@ -5,6 +5,9 @@ name: Chart bump
 # default to the portal image that release ships. Neither moves on its own, so a
 # chart release used to sit unnoticed until someone looked.
 #
+# It follows the major version of the current pin and skips release candidates. A
+# new major, such as 4.x, enters only when a person edits .chart-pin.
+#
 # This opens a pull request instead of pushing: a consumer pins and bumps by
 # pull request, and a human merges it.
 
@@ -30,7 +33,7 @@ jobs:
       - name: Check out devportal-local
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
-      - name: Move the pin to the newest chart release
+      - name: Move the pin to the newest stable chart release of its line
         id: bump
         run: |
           set -eu
