@@ -36,7 +36,9 @@ requests that touch the pin or the config.
 
 ## Release path
 
-`chart-bump.yml` runs daily, reads the newest final `chart-v*` tag
-(`chart-vX.Y.Z`) of `veecode-platform/devportal-chart`, and opens a pull
-request that moves `.chart-pin` and the digest. It ignores release candidates
-such as `chart-v1.0.0-rc.1`. A person merges it.
+`chart-bump.yml` runs daily, reads the newest stable tag
+(`chart-vX.Y.Z`) of `veecode-platform/devportal-chart` with the same major
+version as `.chart-pin`, and opens a pull request that moves `.chart-pin` and
+the digest. It ignores release candidates such as `chart-v1.0.0-rc.1` and other
+majors such as `chart-v4.0.0`: to follow a new major, edit `.chart-pin` by hand.
+A person merges the pull request.

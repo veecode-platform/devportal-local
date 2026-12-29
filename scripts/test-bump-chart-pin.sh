@@ -81,33 +81,41 @@ check() {
 mkdir -p "$TREE/scripts" "$CHART_SRC/charts/backstage"
 cp "$ROOT_DIR/scripts/bump-chart-pin.sh" "$TREE/scripts/"
 cp "$ROOT_DIR/docker-compose.yml" "$TREE/"
-printf 'chart-v0.1.25\n' > "$TREE/.chart-pin"
+printf 'chart-v1.0.4\n' > "$TREE/.chart-pin"
 OLD_DIGEST=$(compose_digests)
 OLD_INDEX=$(compose_index)
 git init -q --bare "$CHART_BARE"
 git init -q "$CHART_SRC"
 
-tag_chart chart-v0.1.25 a veecode/plugin-catalog-index bs_1.52.0
-check 'only chart-v0.1.25' unchanged chart-v0.1.25 "$OLD_DIGEST" "$OLD_INDEX"
+tag_chart chart-v1.0.4 a veecode/plugin-catalog-index bs_1.52.0
+check 'only chart-v1.0.4' unchanged chart-v1.0.4 "$OLD_DIGEST" "$OLD_INDEX"
 
-tag_chart chart-v1.0.0-rc.1 b veecode/plugin-catalog-index bs_1.52.0
-tag_chart chart-v1.0.0-rc.2 c veecode/plugin-catalog-index bs_1.52.0
-check 'chart-v1.0.0-rc.1 and chart-v1.0.0-rc.2 added' unchanged chart-v0.1.25 "$OLD_DIGEST" "$OLD_INDEX"
+tag_chart chart-v1.1.0-rc.1 b veecode/plugin-catalog-index bs_1.52.0
+tag_chart chart-v1.1.0-rc.2 c veecode/plugin-catalog-index bs_1.52.0
+check 'chart-v1.1.0-rc.1 and chart-v1.1.0-rc.2 added' unchanged chart-v1.0.4 "$OLD_DIGEST" "$OLD_INDEX"
 
-tag_chart chart-v1.0.0 d veecode/plugin-catalog-index bs_1.52.1
-check 'chart-v1.0.0 added (tag form)' changed chart-v1.0.0 "$(digest d)" \
+tag_chart chart-v1.1.0 d veecode/plugin-catalog-index bs_1.52.1
+check 'chart-v1.1.0 added (tag form)' changed chart-v1.1.0 "$(digest d)" \
   quay.io/veecode/plugin-catalog-index:bs_1.52.1
-grep -qx 'new_pin=chart-v1.0.0' "$TREE/.chart-bump-summary" \
-  || fail "chart-v1.0.0 added: .chart-bump-summary does not say new_pin=chart-v1.0.0"
+grep -qx 'new_pin=chart-v1.1.0' "$TREE/.chart-bump-summary" \
+  || fail "chart-v1.1.0 added: .chart-bump-summary does not say new_pin=chart-v1.1.0"
 grep -qx 'new_index=quay.io/veecode/plugin-catalog-index:bs_1.52.1' "$TREE/.chart-bump-summary" \
-  || fail "chart-v1.0.0 added: .chart-bump-summary does not carry the new catalog index"
+  || fail "chart-v1.1.0 added: .chart-bump-summary does not carry the new catalog index"
 
 DIGEST_INDEX=quay.io/veecode/plugin-catalog-index@sha256:$(hex e)
-tag_chart chart-v1.0.1 f veecode/plugin-catalog-index@sha256 "$(hex e)"
-check 'chart-v1.0.1 added (digest form)' changed chart-v1.0.1 "$(digest f)" "$DIGEST_INDEX"
+tag_chart chart-v1.1.1 f veecode/plugin-catalog-index@sha256 "$(hex e)"
+check 'chart-v1.1.1 added (digest form)' changed chart-v1.1.1 "$(digest f)" "$DIGEST_INDEX"
 grep -qx "new_index=$DIGEST_INDEX" "$TREE/.chart-bump-summary" \
-  || fail "chart-v1.0.1 added: .chart-bump-summary does not carry the digest-form catalog index"
+  || fail "chart-v1.1.1 added: .chart-bump-summary does not carry the digest-form catalog index"
 
-check 'second run after chart-v1.0.1' unchanged chart-v1.0.1 "$(digest f)" "$DIGEST_INDEX"
+check 'second run after chart-v1.1.1' unchanged chart-v1.1.1 "$(digest f)" "$DIGEST_INDEX"
 
-printf 'chart bump test: PASS (5 cases)\n'
+tag_chart chart-v4.0.0-rc.1 1 veecode/plugin-catalog-index bs_1.54.0
+tag_chart chart-v4.0.0 2 veecode/plugin-catalog-index bs_1.54.0
+check 'chart-v4.0.0-rc.1 and chart-v4.0.0 added' unchanged chart-v1.1.1 "$(digest f)" "$DIGEST_INDEX"
+
+tag_chart chart-v1.1.2 3 veecode/plugin-catalog-index bs_1.52.2
+check 'chart-v1.1.2 added after chart-v4.0.0' changed chart-v1.1.2 "$(digest 3)" \
+  quay.io/veecode/plugin-catalog-index:bs_1.52.2
+
+printf 'chart bump test: PASS (7 cases)\n'

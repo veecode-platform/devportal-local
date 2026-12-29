@@ -1,6 +1,9 @@
 #!/bin/sh
-# Move .chart-pin to the newest devportal-chart release and realign the image
-# digest and the catalog index reference the composes default to.
+# Move .chart-pin to the newest stable devportal-chart release of the line it
+# follows (the major version of the current pin) and realign the image digest and
+# the catalog index reference the composes default to. Release candidates and other
+# majors are ignored: a person changes the major by editing .chart-pin, when the
+# new line is announced.
 #
 # The pin is the contract: check-config-drift.sh clones the chart at .chart-pin
 # and compares the derived config against it, so the pin and the derived
@@ -48,14 +51,17 @@ index_field() {
 CURRENT_PIN=$(tr -d ' \t\n\r' < "$PIN_FILE")
 [ -n "$CURRENT_PIN" ] || fail ".chart-pin is empty"
 
-# Newest final chart-v* tag, by version order. ls-remote avoids cloning the chart just
-# to read a tag name.
+MAJOR=$(printf '%s\n' "$CURRENT_PIN" | sed -nE 's/^chart-v([0-9]+)\.[0-9]+\.[0-9]+(-.+)?$/\1/p')
+[ -n "$MAJOR" ] || fail ".chart-pin is '$CURRENT_PIN', expected chart-vX.Y.Z"
+
+# Newest final tag of that major, by version order. ls-remote avoids cloning the chart
+# just to read a tag name.
 LATEST_PIN=$(git ls-remote --tags --refs "$CHART_REPOSITORY" 'chart-v*' 2>/dev/null \
   | awk -F/ '{print $NF}' \
-  | grep -E '^chart-v[0-9]+\.[0-9]+\.[0-9]+$' \
+  | grep -E "^chart-v$MAJOR\.[0-9]+\.[0-9]+\$" \
   | sort -V \
   | tail -1)
-[ -n "$LATEST_PIN" ] || fail "could not list chart-v* tags from $CHART_REPOSITORY"
+[ -n "$LATEST_PIN" ] || fail "no stable chart-v$MAJOR.* tag found in $CHART_REPOSITORY"
 
 if [ "$LATEST_PIN" = "$CURRENT_PIN" ]; then
   printf 'chart bump: already on %s\n' "$CURRENT_PIN" >&2
