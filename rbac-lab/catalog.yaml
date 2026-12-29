@@ -1,5 +1,5 @@
-# Fake org for the RBAC lab. Mirrors the shape the GitLab org sync produces on
-# the internal platform (root group + leaf groups), with one user per role.
+# Fake org for the RBAC lab. Mirrors the shape a GitLab org sync produces
+# (root group + leaf groups), with one user per role.
 apiVersion: backstage.io/v1alpha1
 kind: Group
 metadata:
