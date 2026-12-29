@@ -19,7 +19,7 @@ auth:
       dangerouslyAllowOutsideDevelopment: true
 
 catalog:
-  # Mirrors the internal platform's rules: discovery
+  # Rules for a portal that gets its org from a sync: discovery
   # never yields User/Group; org-sync-shaped locations (and the lab's own org
   # files) do. Arrays replace across --config layers, so the list is whole.
   rules:
@@ -37,7 +37,7 @@ catalog:
     - allow: [Group]
       locations:
         - type: url
-          exact: https://gitlab.example.com/example-org/platform-catalog/-/blob/main/catalog-info.yaml
+          exact: https://gitlab.example.com/example-org/catalog/-/blob/main/catalog-info.yaml
   locations:
     - type: file
       target: /opt/app-root/src/rbac-lab/catalog.yaml
